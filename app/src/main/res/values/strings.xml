@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Offline Tasks</string>
+    <string name="tasks_screen_title">Tasks</string>
+    <string name="search_placeholder">Filter tasks…</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_sync_now">Sync pending tasks now</string>
+    <string name="cd_demo_server">Open demo server simulator</string>
+    <string name="cd_add_task">Add new task</string>
+    <string name="cd_delete_task">Delete task</string>
+    <string name="cd_retry_task">Retry syncing task</string>
+    <string name="cd_dismiss_error">Dismiss sync error</string>
+    <string name="status_synced">Synced</string>
+    <string name="status_pending_create">Pending create</string>
+    <string name="status_pending_update">Pending update</string>
+    <string name="status_failed">Sync failed</string>
+    <string name="status_syncing">Syncing…</string>
+    <string name="empty_tasks_title">No tasks yet</string>
+    <string name="empty_tasks_subtitle">Tap + to add a task. It writes straight to Room even in Airplane Mode.</string>
+    <string name="empty_search_title">No matching tasks</string>
+    <string name="empty_search_subtitle">Try a different filter query.</string>
+    <string name="editor_new_task">New Task</string>
+    <string name="editor_edit_task">Edit Task</string>
+    <string name="editor_title_label">Task title</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="demo_sheet_title">Demo Server Simulator</string>
+    <string name="demo_sheet_subtitle">Switch server responses live to demonstrate offline writes, 5xx exponential backoff, 4xx error triage, and Last-Write-Wins conflicts.</string>
+</resources>

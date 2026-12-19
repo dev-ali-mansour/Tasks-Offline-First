@@ -16,33 +16,11 @@ sealed interface MergeDecision {
  */
 class ConflictResolver {
     fun resolve(local: TaskEntity?, remote: RemoteTaskDto): MergeDecision {
-        if (local == null) {
-            return if (remote.isDeleted) {
-                MergeDecision.KeepLocal
-            } else {
-                MergeDecision.AcceptRemote(remote.toSyncedEntity())
-            }
-        }
-
-        val hasLocalUnsyncedEdit = local.syncStatus != SyncStatus.SYNCED
-        val remoteIsNewer = remote.updatedAt > local.updatedAt
-
-        if (hasLocalUnsyncedEdit && !remoteIsNewer) {
-            return MergeDecision.KeepLocal
-        }
-
-        if (remote.isDeleted) {
-            return if (remote.updatedAt >= local.updatedAt) {
-                MergeDecision.HardDeleteLocal(local.id)
-            } else {
-                MergeDecision.KeepLocal
-            }
-        }
-
-        return if (remote.updatedAt >= local.updatedAt) {
-            MergeDecision.AcceptRemote(remote.toSyncedEntity())
-        } else {
+        // TODO: [9] Compare updatedAt timestamps (Last-Write-Wins), protect newer local pending edits, and handle remote soft deletes
+        return if (remote.isDeleted) {
             MergeDecision.KeepLocal
+        } else {
+            MergeDecision.AcceptRemote(remote.toSyncedEntity())
         }
     }
 }

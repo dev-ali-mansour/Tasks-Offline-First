@@ -13,13 +13,15 @@ import kotlinx.coroutines.flow.Flow
  */
 @Dao
 interface TaskDao {
-    @Query("SELECT * FROM tasks WHERE isDeleted = 0 ORDER BY updatedAt DESC")
+    // TODO: [2] Exclude soft-deleted rows (isDeleted = 0) and order by updatedAt DESC
+    @Query("SELECT * FROM tasks")
     fun observeTasks(): Flow<List<TaskEntity>>
 
     @Upsert
     suspend fun upsert(task: TaskEntity)
 
-    @Query("SELECT * FROM tasks WHERE syncStatus != 'SYNCED'")
+    // TODO: [3] Fetch only rows that are not yet synced (syncStatus != 'SYNCED')
+    @Query("SELECT * FROM tasks")
     suspend fun getPendingSync(): List<TaskEntity>
 
     @Query("SELECT COUNT(*) FROM tasks WHERE syncStatus != 'SYNCED'")

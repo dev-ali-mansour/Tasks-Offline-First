@@ -45,11 +45,12 @@ class TasksViewModel(
 
     private val queryFlow: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
 
+    // TODO: [5] Combine repository.observeTasks(), queryFlow from SavedStateHandle, pendingCount, syncMonitor.isSyncing, and syncErrorStore.errors
     private val coreInputs = combine(
         repository.observeTasks(),
-        queryFlow,
+        MutableStateFlow(""),
         repository.observePendingCount(),
-        syncMonitor.isSyncing,
+        MutableStateFlow(false),
         syncErrorStore.errors,
     ) { tasks, query, pendingCount, isSyncing, syncErrors ->
         CoreInputs(tasks, query, pendingCount, isSyncing, syncErrors)
@@ -102,7 +103,8 @@ class TasksViewModel(
             }
 
             TasksIntent.SubmitEditor -> submitEditor()
-            is TasksIntent.DismissSyncError -> syncErrorStore.acknowledge(intent.errorId)
+            // TODO: [6a] Acknowledge the dismissed sync error by explicit ID in syncErrorStore
+            is TasksIntent.DismissSyncError -> Unit
 
             TasksIntent.OpenDemoSheet -> isDemoSheetOpen.value = true
             TasksIntent.CloseDemoSheet -> isDemoSheetOpen.value = false
@@ -131,8 +133,7 @@ class TasksViewModel(
         viewModelScope.launch {
             repository.createTask(trimmed)
             editorState.value = EditorState()
-            _effects.send(TasksEffect.NavigateUp)
-            _effects.send(TasksEffect.ShowSnackbar("Saved locally — queued for sync"))
+            // TODO: [6b] Send NavigateUp and ShowSnackbar effects through the buffered Channel
         }
     }
 

@@ -77,16 +77,8 @@ class OfflineFirstTaskRepository(
     }
 
     override suspend fun deleteTask(id: String) {
-        val existing = taskDao.getById(id) ?: return
-        // Soft delete locally so UI hides the item immediately while waiting for server confirmation (Slide 11)
-        taskDao.upsert(
-            existing.copy(
-                isDeleted = true,
-                syncStatus = SyncStatus.PENDING_UPDATE,
-                updatedAt = clock(),
-            ),
-        )
-        syncScheduler.enqueueSync()
+        // TODO: [7] Soft-delete locally (isDeleted = true, syncStatus = PENDING_UPDATE) and enqueue sync
+        taskDao.hardDelete(id)
     }
 
     override suspend fun retryFailedTask(id: String) {
@@ -106,99 +98,7 @@ class OfflineFirstTaskRepository(
     }
 
     override suspend fun reconcileWithRemote(): SyncOutcome {
-        val pendingItems = taskDao.getPendingSync()
-            .filter { it.syncStatus != SyncStatus.FAILED }
-
-        var pushedCount = 0
-        var failedCount = 0
-        var transientFailure: SyncError? = null
-
-        for (pending in pendingItems) {
-            val result = if (pending.isDeleted) {
-                remoteDataSource.deleteTask(pending.id)
-            } else {
-                remoteDataSource.upsertTask(pending.toRemoteDto())
-            }
-
-            when (result) {
-                is RemoteResult.Success -> {
-                    database.withTransaction {
-                        val latestLocal = taskDao.getById(pending.id)
-                        // Only mark SYNCED if the user did not edit this row again while the request was in flight
-                        if (latestLocal != null && latestLocal.updatedAt == pending.updatedAt) {
-                            if (latestLocal.isDeleted) {
-                                taskDao.hardDelete(latestLocal.id)
-                            } else {
-                                taskDao.upsert(latestLocal.copy(syncStatus = SyncStatus.SYNCED))
-                            }
-                        }
-                    }
-                    pushedCount++
-                }
-                is RemoteResult.Failure -> when (val error = result.error) {
-                    is SyncError.Rejected -> {
-                        database.withTransaction {
-                            val latestLocal = taskDao.getById(pending.id)
-                            if (latestLocal != null) {
-                                taskDao.upsert(latestLocal.copy(syncStatus = SyncStatus.FAILED))
-                            }
-                        }
-                        syncErrorStore.report(
-                            taskId = pending.id,
-                            message = error.reason,
-                        )
-                        failedCount++
-                    }
-                    is SyncError.NetworkUnavailable,
-                    is SyncError.Timeout,
-                    is SyncError.ServerError -> {
-                        transientFailure = error
-                    }
-                }
-            }
-        }
-
-        if (transientFailure != null) {
-            return SyncOutcome.RetryableFailure(transientFailure)
-        }
-
-        var pulledCount = 0
-        when (val remoteResult = remoteDataSource.fetchAllTasks()) {
-            is RemoteResult.Failure -> return SyncOutcome.RetryableFailure(remoteResult.error)
-            is RemoteResult.Success -> {
-                database.withTransaction {
-                    val toUpsert = mutableListOf<TaskEntity>()
-                    val toDelete = mutableListOf<String>()
-
-                    for (remoteDto in remoteResult.data) {
-                        val local = taskDao.getById(remoteDto.id)
-                        when (val decision = conflictResolver.resolve(local, remoteDto)) {
-                            MergeDecision.KeepLocal -> Unit
-                            is MergeDecision.AcceptRemote -> {
-                                toUpsert += decision.entity
-                                pulledCount++
-                            }
-                            is MergeDecision.HardDeleteLocal -> {
-                                toDelete += decision.id
-                                pulledCount++
-                            }
-                        }
-                    }
-
-                    if (toUpsert.isNotEmpty()) {
-                        taskDao.upsertAll(toUpsert)
-                    }
-                    for (id in toDelete) {
-                        taskDao.hardDelete(id)
-                    }
-                }
-            }
-        }
-
-        return SyncOutcome.Completed(
-            pushedCount = pushedCount,
-            pulledCount = pulledCount,
-            failedCount = failedCount,
-        )
+        // TODO: [10] Push pending rows (triage 5xx -> RetryableFailure vs 4xx -> FAILED + SyncErrorStore) and pull/merge remote rows atomically inside database.withTransaction
+        return SyncOutcome.Completed(pushedCount = 0, pulledCount = 0, failedCount = 0)
     }
 }

@@ -14,9 +14,10 @@ import java.util.UUID
  */
 @Entity(tableName = "tasks")
 data class TaskEntity(
-    @PrimaryKey val id: String = UUID.randomUUID().toString(),
+    // TODO: [1] Add sync-aware defaults: Client UUID id, PENDING_CREATE syncStatus, and System.currentTimeMillis() updatedAt
+    @PrimaryKey val id: String = "",
     val title: String,
-    val syncStatus: SyncStatus = SyncStatus.PENDING_CREATE,
-    val updatedAt: Long = System.currentTimeMillis(),
+    val syncStatus: SyncStatus = SyncStatus.SYNCED,
+    val updatedAt: Long = 0L,
     val isDeleted: Boolean = false,
 )

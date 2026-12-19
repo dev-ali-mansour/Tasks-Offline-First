@@ -17,20 +17,7 @@ class WorkManagerSyncScheduler(
 ) : SyncScheduler {
 
     override fun enqueueSync() {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-
-        val request = OneTimeWorkRequestBuilder<SyncWorker>()
-            .setConstraints(constraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_DELAY_SECONDS, TimeUnit.SECONDS)
-            .build()
-
-        workManager.enqueueUniqueWork(
-            SYNC_WORK_NAME,
-            ExistingWorkPolicy.APPEND_OR_REPLACE,
-            request,
-        )
+        // TODO: [8] Build NetworkType.CONNECTED constraints, exponential 15s backoff OneTimeWorkRequest<SyncWorker>, and enqueueUniqueWork("tasks_sync", APPEND_OR_REPLACE)
     }
 
     companion object {

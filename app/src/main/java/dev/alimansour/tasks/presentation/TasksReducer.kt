@@ -21,15 +21,9 @@ class TasksReducer {
         isDemoSheetOpen: Boolean = false,
         demoServerMode: DemoServerMode = DemoServerMode.ONLINE,
     ): TasksUiState {
-        val normalizedQuery = query.trim()
-        val visibleTasks = if (normalizedQuery.isEmpty()) {
-            tasks
-        } else {
-            tasks.filter { task ->
-                task.title.contains(normalizedQuery, ignoreCase = true)
-            }
-        }
-        val safePendingCount = pendingCount.coerceAtLeast(0)
+        // TODO: [4] Filter tasks case-insensitively using trimmed query and clamp negative pendingCount
+        val visibleTasks = tasks
+        val safePendingCount = pendingCount
 
         return TasksUiState(
             tasks = visibleTasks.toImmutableList(),
